@@ -31,4 +31,4 @@ jobs:
           # GITHUB_TOKEN above can't push there since it's a different repo.
           # Until this secret and that repo exist, either add both or drop
           # the homebrew_casks section from .goreleaser.yaml.
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          TAP_GITHUB_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
