@@ -42,10 +42,11 @@ changelog:
       - "^docs:"
       - "^test:"
 
-# Requires a separate st-man-hori/homebrew-tap repo and a
-# HOMEBREW_TAP_GITHUB_TOKEN secret (PAT with repo access to that tap) in
-# this repo's Actions settings. Until both exist, `goreleaser release` will
-# fail on this step — drop it or fix the repo name if that's not ready yet.
+# Requires a separate st-man-hori/homebrew-sshm repo (public — `brew tap`
+# expects unauthenticated git access) and a HOMEBREW_TAP_GITHUB_TOKEN
+# secret (PAT with repo access to that tap) in this repo's Actions
+# settings. Until both exist, `goreleaser release` will fail on this step
+# — drop it or fix the repo name if that's not ready yet.
 #
 # Uses homebrew_casks (not the older brews formula generator): Homebrew is
 # phasing out binary-only formulae in favor of casks, and goreleaser flags
@@ -54,7 +55,7 @@ homebrew_casks:
   - name: sshm
     repository:
       owner: st-man-hori
-      name: homebrew-tap
+      name: homebrew-sshm
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     directory: Casks
     homepage: "https://github.com/st-man-hori/sshm"
