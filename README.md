@@ -36,7 +36,7 @@ go build -o sshm ./cmd/sshm
 
 ```
 sshm connect [alias]   Pick a host and ssh into it (alias: sshm c)
-sshm add               Add a new host
+sshm add               Add a new host (alias: sshm a)
 sshm edit [alias]      Edit a host (current values shown as defaults)
 sshm remove [alias]    Remove a host (asks for confirmation)
 ```

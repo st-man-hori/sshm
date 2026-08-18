@@ -11,9 +11,10 @@ import (
 )
 
 var addCmd = &cobra.Command{
-	Use:   "add",
-	Short: "Add a new host",
-	Args:  cobra.NoArgs,
+	Use:     "add",
+	Aliases: []string{"a"},
+	Short:   "Add a new host",
+	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runAdd()
 	},
