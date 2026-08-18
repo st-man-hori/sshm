@@ -10,9 +10,10 @@ import (
 )
 
 var removeCmd = &cobra.Command{
-	Use:   "remove [alias]",
-	Short: "Remove a host (asks for confirmation)",
-	Args:  cobra.MaximumNArgs(1),
+	Use:     "remove [alias]",
+	Aliases: []string{"r"},
+	Short:   "Remove a host (asks for confirmation)",
+	Args:    cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runRemove(args)
 	},
