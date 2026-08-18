@@ -37,7 +37,7 @@
 | `sshm connect [alias]` | 省略可 | alias指定時はそのHostへ`ssh`実行。省略時は一覧から選択してから接続 |
 | `sshm add` | なし | 対話形式で新規Hostを追加 |
 | `sshm edit [alias]` | 省略可 | 省略時は一覧から選択。既存値をデフォルトに、変更したい項目だけ入力 |
-| `sshm delete [alias]` | 省略可 | 省略時は一覧から選択。削除前に対象ブロックを表示し確認を取る |
+| `sshm remove [alias]` | 省略可 | 省略時は一覧から選択。削除前に対象ブロックを表示し確認を取る |
 
 - `alias` を指定しない場合は共通の対話セレクタ（インクリメンタル検索＋矢印キー）
   を使う
@@ -72,10 +72,10 @@
 - **`-` を入力 → その項目を削除（任意項目のみ想定）**
 - Host aliasも同じ方式で変更可能（変更後の名前が既存と重複していないかチェック）
 
-### 3.4 delete
+### 3.4 remove
 
 - 削除対象のブロック（コメント＋Host行＋オプション）をそのまま表示
-- `Delete "<alias>"? [y/N]` で確認。**デフォルトはNo**（Enterのみでキャンセル）
+- `Remove "<alias>"? [y/N]` で確認。**デフォルトはNo**（Enterのみでキャンセル）
 - `y`/`yes` の明示入力でのみ削除を実行
 
 ## 4. データ設計（`~/.ssh/config` の扱い方）
@@ -122,7 +122,7 @@ type Option struct {
 
 ## 5. UI設計
 
-### 5.1 一覧選択（`connect`/`edit`/`delete` 共通）
+### 5.1 一覧選択（`connect`/`edit`/`remove` 共通）
 
 - 生端末モード（raw mode）でキー入力を1文字ずつ処理する自前実装
   - 文字入力 → インクリメンタルにHost名・Description・HostNameを対象に
@@ -140,7 +140,7 @@ type Option struct {
 
 ### 5.3 確認ダイアログ
 
-- `delete` にのみ使用。`[y/N]` 形式でデフォルトNo
+- `remove` にのみ使用。`[y/N]` 形式でデフォルトNo
 
 ## 6. アーキテクチャ
 
@@ -150,7 +150,7 @@ cmd/sshm/            … CLIエントリポイント（cobra）
   connect.go            connectサブコマンド
   add.go                addサブコマンド
   edit.go               editサブコマンド
-  delete.go             deleteサブコマンド
+  remove.go             removeサブコマンド
   entries.go            エイリアス解決／対話セレクタ共通処理
   config.go             設定ファイルパス解決（SSHM_CONFIG）
 

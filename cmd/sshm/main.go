@@ -1,6 +1,6 @@
 // Command sshm is a small wrapper around ~/.ssh/config: it lists Host
 // entries (using the comment lines above each Host as a description) and
-// lets you connect, add, edit, and delete them interactively.
+// lets you connect, add, edit, and remove them interactively.
 package main
 
 import (
@@ -19,7 +19,7 @@ var rootCmd = &cobra.Command{
 	Short: "A friendlier interface to ~/.ssh/config",
 	Long: `sshm lists Host entries from ~/.ssh/config — using the comment
 line(s) directly above a Host block as its description — and lets
-you connect, add, edit, and delete them interactively instead of
+you connect, add, edit, and remove them interactively instead of
 hand-editing the file.
 
 Config file: $SSHM_CONFIG, or ~/.ssh/config if unset.`,
@@ -28,7 +28,7 @@ Config file: $SSHM_CONFIG, or ~/.ssh/config if unset.`,
 }
 
 func main() {
-	rootCmd.AddCommand(connectCmd, addCmd, editCmd, deleteCmd)
+	rootCmd.AddCommand(connectCmd, addCmd, editCmd, removeCmd)
 	if err := rootCmd.Execute(); err != nil {
 		handleErr(err)
 	}

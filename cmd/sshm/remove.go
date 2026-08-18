@@ -9,16 +9,16 @@ import (
 	"sshm/internal/ui"
 )
 
-var deleteCmd = &cobra.Command{
-	Use:   "delete [alias]",
-	Short: "Delete a host (asks for confirmation)",
+var removeCmd = &cobra.Command{
+	Use:   "remove [alias]",
+	Short: "Remove a host (asks for confirmation)",
 	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return runDelete(args)
+		return runRemove(args)
 	},
 }
 
-func runDelete(args []string) error {
+func runRemove(args []string) error {
 	var alias string
 	if len(args) > 0 {
 		alias = args[0]
@@ -33,13 +33,13 @@ func runDelete(args []string) error {
 		return err
 	}
 
-	entry, err := resolveEntry(cfg, path, alias, "Select a host to delete (type to filter, ↑/↓, Enter):", false)
+	entry, err := resolveEntry(cfg, path, alias, "Select a host to remove (type to filter, ↑/↓, Enter):", false)
 	if err != nil {
 		return err
 	}
 
 	fmt.Println(entry.Block())
-	ok, err := ui.Confirm(fmt.Sprintf("Delete %q?", entry.Host), true)
+	ok, err := ui.Confirm(fmt.Sprintf("Remove %q?", entry.Host), true)
 	if err != nil {
 		return err
 	}
@@ -52,6 +52,6 @@ func runDelete(args []string) error {
 	if err := cfg.Save(); err != nil {
 		return err
 	}
-	fmt.Printf("Deleted %q from %s\n", entry.Host, path)
+	fmt.Printf("Removed %q from %s\n", entry.Host, path)
 	return nil
 }

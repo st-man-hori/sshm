@@ -21,7 +21,7 @@ func itemSub(e *sshconfig.Entry) string {
 // resolveEntry finds the entry to act on: by exact alias if one was given
 // on the command line, otherwise via an interactive filterable selector.
 // connectableOnly restricts the selector to single, literal (non-wildcard)
-// hosts, which is what `connect` needs but `edit`/`delete` don't.
+// hosts, which is what `connect` needs but `edit`/`remove` don't.
 func resolveEntry(cfg *sshconfig.Config, path, alias, selectPrompt string, connectableOnly bool) (*sshconfig.Entry, error) {
 	if alias != "" {
 		e := cfg.FindByHost(alias)
