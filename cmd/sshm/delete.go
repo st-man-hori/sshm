@@ -3,9 +3,20 @@ package main
 import (
 	"fmt"
 
+	"github.com/spf13/cobra"
+
 	"sshm/internal/sshconfig"
 	"sshm/internal/ui"
 )
+
+var deleteCmd = &cobra.Command{
+	Use:   "delete [alias]",
+	Short: "Delete a host (asks for confirmation)",
+	Args:  cobra.MaximumNArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return runDelete(args)
+	},
+}
 
 func runDelete(args []string) error {
 	var alias string

@@ -4,11 +4,22 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/spf13/cobra"
+
 	"sshm/internal/sshconfig"
 	"sshm/internal/ui"
 )
 
-func runCreate(args []string) error {
+var createCmd = &cobra.Command{
+	Use:   "create",
+	Short: "Add a new host",
+	Args:  cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return runCreate()
+	},
+}
+
+func runCreate() error {
 	path, err := configPath()
 	if err != nil {
 		return err

@@ -4,8 +4,19 @@ import (
 	"os"
 	"os/exec"
 
+	"github.com/spf13/cobra"
+
 	"sshm/internal/sshconfig"
 )
+
+var connectCmd = &cobra.Command{
+	Use:   "connect [alias]",
+	Short: "Pick a host and ssh into it",
+	Args:  cobra.MaximumNArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return runConnect(args)
+	},
+}
 
 func runConnect(args []string) error {
 	var alias string

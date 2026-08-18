@@ -4,9 +4,20 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/spf13/cobra"
+
 	"sshm/internal/sshconfig"
 	"sshm/internal/ui"
 )
+
+var editCmd = &cobra.Command{
+	Use:   "edit [alias]",
+	Short: "Edit a host (current values shown as defaults)",
+	Args:  cobra.MaximumNArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return runEdit(args)
+	},
+}
 
 func runEdit(args []string) error {
 	var alias string
