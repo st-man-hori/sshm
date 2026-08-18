@@ -1,5 +1,12 @@
 version: 2
 
+# Without this, re-running the release workflow for a tag that already
+# published (e.g. retrying after an unrelated step like homebrew_casks
+# failed) errors on every asset with "422 already_exists" instead of just
+# overwriting them.
+release:
+  replace_existing_artifacts: true
+
 before:
   hooks:
     - go mod tidy
