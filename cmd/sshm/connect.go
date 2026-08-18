@@ -1,0 +1,37 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+
+	"sshm/internal/sshconfig"
+)
+
+func runConnect(args []string) error {
+	var alias string
+	if len(args) > 0 {
+		alias = args[0]
+	}
+
+	path, err := configPath()
+	if err != nil {
+		return err
+	}
+	cfg, err := sshconfig.Load(path)
+	if err != nil {
+		return err
+	}
+
+	entry, err := resolveEntry(cfg, path, alias, "Select a host to connect to (type to filter, ↑/↓, Enter):", true)
+	if err != nil {
+		return err
+	}
+
+	ssh, err := exec.LookPath("ssh")
+	if err != nil {
+		return err
+	}
+	c := exec.Command(ssh, entry.Host)
+	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return c.Run()
+}

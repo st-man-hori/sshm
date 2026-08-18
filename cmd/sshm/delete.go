@@ -1,0 +1,46 @@
+package main
+
+import (
+	"fmt"
+
+	"sshm/internal/sshconfig"
+	"sshm/internal/ui"
+)
+
+func runDelete(args []string) error {
+	var alias string
+	if len(args) > 0 {
+		alias = args[0]
+	}
+
+	path, err := configPath()
+	if err != nil {
+		return err
+	}
+	cfg, err := sshconfig.Load(path)
+	if err != nil {
+		return err
+	}
+
+	entry, err := resolveEntry(cfg, path, alias, "Select a host to delete (type to filter, ↑/↓, Enter):", false)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println(entry.Block())
+	ok, err := ui.Confirm(fmt.Sprintf("Delete %q?", entry.Host), true)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		fmt.Println("Cancelled.")
+		return nil
+	}
+
+	cfg.RemoveByHost(entry.Host)
+	if err := cfg.Save(); err != nil {
+		return err
+	}
+	fmt.Printf("Deleted %q from %s\n", entry.Host, path)
+	return nil
+}
