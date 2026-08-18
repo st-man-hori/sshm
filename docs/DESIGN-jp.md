@@ -167,7 +167,8 @@ internal/ui/         … 対話UI部品（セレクタ・プロンプト・確�
 |---|---|---|
 | 言語 | Go | 単一バイナリで配布でき、依存が少なく動作が軽い |
 | CLIフレームワーク | [spf13/cobra](https://github.com/spf13/cobra) | kubectl・GitHub CLI等が採用するデファクトスタンダード。フラグ追加やシェル補完を将来無理なく拡張できる |
-| 端末制御 | golang.org/x/term | raw mode切り替えの標準的な手段。追加のTUIフレームワーク（bubbletea等）は今回の対話量では過剰と判断し不採用 |
+| 端末制御 | golang.org/x/term | raw mode切り替えの標準的な手段 |
+| 対話UI | [charmbracelet/bubbletea](https://github.com/charmbracelet/bubbletea) + [lipgloss](https://github.com/charmbracelet/lipgloss) | Select（一覧選択）のModel-Update-View化と配色。当初は依存過剰と判断し不採用だったが、見た目の作り込みのため導入 |
 
 ## 8. エラーハンドリング方針
 
