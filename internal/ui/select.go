@@ -24,26 +24,32 @@ type Item struct {
 
 const maxVisibleRows = 10
 
-// Accent picks the highlight color Select renders with, so destructive
-// flows (remove) can read visually distinct from neutral ones (connect,
-// edit).
+// Accent picks the highlight color Select renders with, so the three kinds
+// of flow read as visually distinct: read-only (connect), state-changing
+// (edit), and destructive (remove).
 type Accent int
 
 const (
-	AccentDefault Accent = iota
-	AccentWarning
+	AccentDefault Accent = iota // connect — read-only
+	AccentModify                // edit — changes an existing entry
+	AccentWarning               // remove — destructive
 )
 
 func (a Accent) color() lipgloss.Color {
-	if a == AccentWarning {
+	switch a {
+	case AccentModify:
+		return colorModify
+	case AccentWarning:
 		return colorWarning
+	default:
+		return colorAccent
 	}
-	return colorAccent
 }
 
 // onColor is the selected-row text color for this accent. Orange/yellow are
 // light hues, so white text on them reads poorly — black holds contrast
-// there, while the violet default is dark enough for white text to work.
+// there, while the violet and blue accents are dark enough for white text
+// to work.
 func (a Accent) onColor() lipgloss.Color {
 	if a == AccentWarning {
 		return colorOnWarning
@@ -56,10 +62,11 @@ func (a Accent) onColor() lipgloss.Color {
 // for up to 5s if nothing answers (e.g. tmux/screen without passthrough),
 // which would make every sshm invocation feel like it hangs.
 var (
-	colorAccent    = lipgloss.Color("135") // violet — connect, edit
+	colorAccent    = lipgloss.Color("135") // violet — connect
+	colorModify    = lipgloss.Color("39")  // sky blue — edit
 	colorWarning   = lipgloss.Color("214") // orange — remove
 	colorMuted     = lipgloss.Color("8")
-	colorOnAccent  = lipgloss.Color("15") // white text on violet
+	colorOnAccent  = lipgloss.Color("15") // white text on violet/blue
 	colorOnWarning = lipgloss.Color("16") // black text on orange
 
 	labelStyle = lipgloss.NewStyle().Bold(true)

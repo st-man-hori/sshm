@@ -35,7 +35,7 @@ func runEdit(args []string) error {
 		return err
 	}
 
-	entry, err := resolveEntry(cfg, path, alias, "Select a host to edit (type to filter, ↑/↓, Enter):", false, ui.AccentDefault)
+	entry, err := resolveEntry(cfg, path, alias, "Select a host to edit (type to filter, ↑/↓, Enter):", false, ui.AccentModify)
 	if err != nil {
 		return err
 	}
