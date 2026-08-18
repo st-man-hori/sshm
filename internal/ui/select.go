@@ -77,7 +77,7 @@ func Select(items []Item, prompt string) (int, error) {
 				line += "  — " + it.Sub
 			}
 			if i == cursor {
-				fmt.Printf("\x1b[7m> %s\x1b[0m\r\n", line)
+				fmt.Printf("\x1b[7m  %s\x1b[0m\r\n", line)
 			} else {
 				fmt.Printf("  %s\r\n", line)
 			}
