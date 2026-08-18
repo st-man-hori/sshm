@@ -14,6 +14,10 @@ import (
 	"sshm/internal/ui"
 )
 
+// version is set via -ldflags at release build time (see .goreleaser.yaml);
+// it stays "dev" for local `go build`/`go run`.
+var version = "dev"
+
 var rootCmd = &cobra.Command{
 	Use:   "sshm",
 	Short: "A friendlier interface to ~/.ssh/config",
@@ -23,6 +27,7 @@ you connect, add, edit, and remove them interactively instead of
 hand-editing the file.
 
 Config file: $SSHM_CONFIG, or ~/.ssh/config if unset.`,
+	Version:       version,
 	SilenceUsage:  true,
 	SilenceErrors: true,
 }
