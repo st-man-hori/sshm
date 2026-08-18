@@ -121,6 +121,32 @@ func TestAddAndRemoveEntry(t *testing.T) {
 	}
 }
 
+func TestMultiAliasHostIsConnectable(t *testing.T) {
+	cfg := Parse("test", []byte("Host github github.com\n    HostName github.com\n    User git\n"))
+	if len(cfg.Entries) != 1 {
+		t.Fatalf("expected 1 entry, got %d", len(cfg.Entries))
+	}
+
+	e := cfg.Entries[0]
+	if !e.Connectable() {
+		t.Errorf("multi-alias host without wildcards should be connectable")
+	}
+	if got := e.PrimaryHost(); got != "github" {
+		t.Errorf("PrimaryHost() = %q, want github", got)
+	}
+
+	for _, alias := range []string{"github", "github.com"} {
+		if cfg.FindByHost(alias) != e {
+			t.Errorf("FindByHost(%q) did not find the multi-alias entry", alias)
+		}
+	}
+
+	wildcard := Parse("test", []byte("Host * bar\n    ForwardAgent yes\n")).Entries[0]
+	if wildcard.Connectable() {
+		t.Errorf("a Host line with any wildcard token should not be connectable")
+	}
+}
+
 func TestLoadMissingFileReturnsEmptyConfig(t *testing.T) {
 	cfg, err := Load("/nonexistent/path/does/not/exist/config")
 	if err != nil {

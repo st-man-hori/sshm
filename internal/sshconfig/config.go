@@ -61,11 +61,31 @@ func (e *Entry) Set(key, value string) {
 	e.Options = append(e.Options, Option{Key: key, Value: value})
 }
 
-// Connectable reports whether Host names exactly one literal (non-wildcard)
-// host, i.e. something `ssh <host>` can actually target.
+// Connectable reports whether Host is made up entirely of literal
+// (non-wildcard) names, i.e. something `ssh` can actually target. A Host
+// line naming several aliases for the same block (e.g. "Host github
+// github.com") is connectable; PrimaryHost picks which one to use.
 func (e *Entry) Connectable() bool {
 	tokens := strings.Fields(e.Host)
-	return len(tokens) == 1 && !strings.ContainsAny(tokens[0], "*?")
+	if len(tokens) == 0 {
+		return false
+	}
+	for _, t := range tokens {
+		if strings.ContainsAny(t, "*?") {
+			return false
+		}
+	}
+	return true
+}
+
+// PrimaryHost returns the first alias in Host, which is what `connect`
+// passes to `ssh` when a block names more than one.
+func (e *Entry) PrimaryHost() string {
+	tokens := strings.Fields(e.Host)
+	if len(tokens) == 0 {
+		return e.Host
+	}
+	return tokens[0]
 }
 
 func isBlank(o Option) bool {
@@ -269,21 +289,33 @@ func dirOf(path string) string {
 	return path[:i]
 }
 
-// FindByHost returns the entry whose Host exactly matches alias, if any.
+// hasAlias reports whether alias is one of host's space-separated tokens,
+// so "Host github github.com" is found by either "github" or "github.com".
+func hasAlias(host, alias string) bool {
+	for _, t := range strings.Fields(host) {
+		if t == alias {
+			return true
+		}
+	}
+	return false
+}
+
+// FindByHost returns the entry whose Host names alias (as its whole value
+// or as one of several space-separated aliases), if any.
 func (c *Config) FindByHost(alias string) *Entry {
 	for _, e := range c.Entries {
-		if e.Host == alias {
+		if hasAlias(e.Host, alias) {
 			return e
 		}
 	}
 	return nil
 }
 
-// RemoveByHost deletes the entry whose Host exactly matches alias.
+// RemoveByHost deletes the entry whose Host names alias.
 // It reports whether an entry was found and removed.
 func (c *Config) RemoveByHost(alias string) bool {
 	for i, e := range c.Entries {
-		if e.Host == alias {
+		if hasAlias(e.Host, alias) {
 			c.Entries = append(c.Entries[:i], c.Entries[i+1:]...)
 			return true
 		}

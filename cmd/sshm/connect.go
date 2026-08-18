@@ -42,7 +42,7 @@ func runConnect(args []string) error {
 	if err != nil {
 		return err
 	}
-	c := exec.Command(ssh, entry.Host)
+	c := exec.Command(ssh, entry.PrimaryHost())
 	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return c.Run()
 }
