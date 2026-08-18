@@ -15,6 +15,15 @@ Host home
 ## Install
 
 ```
+go install ./cmd/sshm
+```
+
+Puts the `sshm` binary in `$GOBIN` (or `$GOPATH/bin`, usually `~/go/bin`, if
+`$GOBIN` isn't set) — add that to your `PATH` and you're done.
+
+Or build a local binary without installing it:
+
+```
 go build -o sshm ./cmd/sshm
 ```
 
