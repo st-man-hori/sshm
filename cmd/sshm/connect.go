@@ -1,10 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 
 	"github.com/spf13/cobra"
+	"golang.org/x/term"
 
 	"sshm/internal/sshconfig"
 )
@@ -42,7 +44,15 @@ func runConnect(args []string) error {
 	if err != nil {
 		return err
 	}
-	c := exec.Command(ssh, entry.PrimaryHost())
-	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
-	return c.Run()
+	target := entry.PrimaryHost()
+	c := exec.Command(ssh, target)
+
+	if !term.IsTerminal(int(os.Stdin.Fd())) {
+		// Not running interactively (piped/scripted) — plain passthrough,
+		// no spinner or pty needed.
+		c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
+		return c.Run()
+	}
+
+	return runInteractive(c, fmt.Sprintf("Connecting to %s...", target))
 }
