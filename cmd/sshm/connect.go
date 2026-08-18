@@ -12,9 +12,10 @@ import (
 )
 
 var connectCmd = &cobra.Command{
-	Use:   "connect [alias]",
-	Short: "Pick a host and ssh into it",
-	Args:  cobra.MaximumNArgs(1),
+	Use:     "connect [alias]",
+	Aliases: []string{"c"},
+	Short:   "Pick a host and ssh into it",
+	Args:    cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runConnect(args)
 	},
