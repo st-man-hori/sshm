@@ -21,6 +21,11 @@ go install ./cmd/sshm
 Puts the `sshm` binary in `$GOBIN` (or `$GOPATH/bin`, usually `~/go/bin`, if
 `$GOBIN` isn't set) — add that to your `PATH` and you're done.
 
+> Using asdf (or another shim-based version manager like goenv)? Run
+> `asdf reshim golang` after `go install` — asdf routes commands through
+> `~/.asdf/shims`, and won't pick up a newly installed binary until you
+> reshim.
+
 Or build a local binary without installing it:
 
 ```
