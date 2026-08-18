@@ -9,6 +9,7 @@ import (
 	"golang.org/x/term"
 
 	"sshm/internal/sshconfig"
+	"sshm/internal/ui"
 )
 
 var connectCmd = &cobra.Command{
@@ -36,7 +37,7 @@ func runConnect(args []string) error {
 		return err
 	}
 
-	entry, err := resolveEntry(cfg, path, alias, "Select a host to connect to (type to filter, ↑/↓, Enter):", true)
+	entry, err := resolveEntry(cfg, path, alias, "Select a host to connect to (type to filter, ↑/↓, Enter):", true, ui.AccentDefault)
 	if err != nil {
 		return err
 	}

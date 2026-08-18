@@ -24,28 +24,60 @@ type Item struct {
 
 const maxVisibleRows = 10
 
+// Accent picks the highlight color Select renders with, so destructive
+// flows (remove) can read visually distinct from neutral ones (connect,
+// edit).
+type Accent int
+
+const (
+	AccentDefault Accent = iota
+	AccentWarning
+)
+
+func (a Accent) color() lipgloss.Color {
+	if a == AccentWarning {
+		return colorWarning
+	}
+	return colorAccent
+}
+
 // Colors are fixed (not lipgloss.AdaptiveColor) on purpose: resolving an
 // adaptive color queries the terminal's background over OSC 11 and blocks
 // for up to 5s if nothing answers (e.g. tmux/screen without passthrough),
 // which would make every sshm invocation feel like it hangs.
 var (
-	colorAccent   = lipgloss.Color("135")
+	colorAccent   = lipgloss.Color("135") // violet — connect, edit
+	colorWarning  = lipgloss.Color("214") // orange — remove
 	colorMuted    = lipgloss.Color("8")
 	colorOnAccent = lipgloss.Color("15")
 
-	promptStyle   = lipgloss.NewStyle().Bold(true).Foreground(colorAccent)
-	pointerStyle  = lipgloss.NewStyle().Bold(true).Foreground(colorAccent)
-	cursorStyle   = lipgloss.NewStyle().Foreground(colorAccent)
-	labelStyle    = lipgloss.NewStyle().Bold(true)
-	subStyle      = lipgloss.NewStyle().Foreground(colorMuted)
-	mutedStyle    = lipgloss.NewStyle().Foreground(colorMuted).Italic(true)
-	selectedStyle = lipgloss.NewStyle().Bold(true).Foreground(colorOnAccent).Background(colorAccent).Padding(0, 1)
-	helpStyle     = lipgloss.NewStyle().Foreground(colorMuted)
+	labelStyle = lipgloss.NewStyle().Bold(true)
+	subStyle   = lipgloss.NewStyle().Foreground(colorMuted)
+	mutedStyle = lipgloss.NewStyle().Foreground(colorMuted).Italic(true)
+	helpStyle  = lipgloss.NewStyle().Foreground(colorMuted)
 )
+
+type accentStyles struct {
+	prompt   lipgloss.Style
+	pointer  lipgloss.Style
+	cursor   lipgloss.Style
+	selected lipgloss.Style
+}
+
+func stylesFor(accent Accent) accentStyles {
+	c := accent.color()
+	return accentStyles{
+		prompt:   lipgloss.NewStyle().Bold(true).Foreground(c),
+		pointer:  lipgloss.NewStyle().Bold(true).Foreground(c),
+		cursor:   lipgloss.NewStyle().Foreground(c),
+		selected: lipgloss.NewStyle().Bold(true).Foreground(colorOnAccent).Background(c).Padding(0, 1),
+	}
+}
 
 type selectModel struct {
 	items    []Item
 	prompt   string
+	styles   accentStyles
 	query    string
 	cursor   int
 	filtered []int
@@ -53,8 +85,8 @@ type selectModel struct {
 	err      error
 }
 
-func newSelectModel(items []Item, prompt string) *selectModel {
-	m := &selectModel{items: items, prompt: prompt, chosen: -1}
+func newSelectModel(items []Item, prompt string, accent Accent) *selectModel {
+	m := &selectModel{items: items, prompt: prompt, styles: stylesFor(accent), chosen: -1}
 	m.filter()
 	return m
 }
@@ -121,12 +153,12 @@ func (m *selectModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *selectModel) View() string {
 	var b strings.Builder
 
-	b.WriteString(promptStyle.Render(m.prompt))
+	b.WriteString(m.styles.prompt.Render(m.prompt))
 	b.WriteString("\n")
 
-	b.WriteString(pointerStyle.Render("❯ "))
+	b.WriteString(m.styles.pointer.Render("❯ "))
 	b.WriteString(m.query)
-	b.WriteString(cursorStyle.Render("█"))
+	b.WriteString(m.styles.cursor.Render("█"))
 	b.WriteString("\n\n")
 
 	if len(m.filtered) == 0 {
@@ -147,8 +179,8 @@ func (m *selectModel) View() string {
 			if it.Sub != "" {
 				line += "  " + it.Sub
 			}
-			b.WriteString(pointerStyle.Render("❯ "))
-			b.WriteString(selectedStyle.Render(line))
+			b.WriteString(m.styles.pointer.Render("❯ "))
+			b.WriteString(m.styles.selected.Render(line))
 		} else {
 			line := labelStyle.Render(it.Label)
 			if it.Sub != "" {
@@ -168,12 +200,12 @@ func (m *selectModel) View() string {
 
 // Select shows an interactive, type-to-filter list and returns the index
 // of the chosen item within items (not within the filtered view).
-func Select(items []Item, prompt string) (int, error) {
+func Select(items []Item, prompt string, accent Accent) (int, error) {
 	if !term.IsTerminal(int(os.Stdin.Fd())) {
 		return -1, errors.New("this command requires an interactive terminal")
 	}
 
-	m := newSelectModel(items, prompt)
+	m := newSelectModel(items, prompt, accent)
 	finalModel, err := tea.NewProgram(m).Run()
 	if err != nil {
 		return -1, err

@@ -34,7 +34,7 @@ func runRemove(args []string) error {
 		return err
 	}
 
-	entry, err := resolveEntry(cfg, path, alias, "Select a host to remove (type to filter, ↑/↓, Enter):", false)
+	entry, err := resolveEntry(cfg, path, alias, "Select a host to remove (type to filter, ↑/↓, Enter):", false, ui.AccentWarning)
 	if err != nil {
 		return err
 	}

@@ -22,7 +22,7 @@ func itemSub(e *sshconfig.Entry) string {
 // on the command line, otherwise via an interactive filterable selector.
 // connectableOnly restricts the selector to single, literal (non-wildcard)
 // hosts, which is what `connect` needs but `edit`/`remove` don't.
-func resolveEntry(cfg *sshconfig.Config, path, alias, selectPrompt string, connectableOnly bool) (*sshconfig.Entry, error) {
+func resolveEntry(cfg *sshconfig.Config, path, alias, selectPrompt string, connectableOnly bool, accent ui.Accent) (*sshconfig.Entry, error) {
 	if alias != "" {
 		e := cfg.FindByHost(alias)
 		if e == nil {
@@ -44,7 +44,7 @@ func resolveEntry(cfg *sshconfig.Config, path, alias, selectPrompt string, conne
 		return nil, fmt.Errorf("no hosts found in %s (try `sshm add`)", path)
 	}
 
-	idx, err := ui.Select(items, selectPrompt)
+	idx, err := ui.Select(items, selectPrompt, accent)
 	if err != nil {
 		return nil, err
 	}
