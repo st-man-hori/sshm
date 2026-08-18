@@ -11,9 +11,10 @@ import (
 )
 
 var editCmd = &cobra.Command{
-	Use:   "edit [alias]",
-	Short: "Edit a host (current values shown as defaults)",
-	Args:  cobra.MaximumNArgs(1),
+	Use:     "edit [alias]",
+	Aliases: []string{"e"},
+	Short:   "Edit a host (current values shown as defaults)",
+	Args:    cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runEdit(args)
 	},
