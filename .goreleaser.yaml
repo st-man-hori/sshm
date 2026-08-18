@@ -1,0 +1,64 @@
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  # linux/darwin only: runInteractive (cmd/sshm/pty.go) uses a real pty,
+  # raw terminal mode, and syscall.SIGWINCH for resize — all POSIX-only, so
+  # this doesn't compile for windows. Revisit if Windows support gets added
+  # (would need a build-tag-split pty implementation, e.g. via ConPTY).
+  - id: sshm
+    main: ./cmd/sshm
+    binary: sshm
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: sshm
+    name_template: >-
+      {{ .ProjectName }}_{{ .Os }}_{{ .Arch }}
+    formats: [tar.gz]
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ .Tag }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+# Requires a separate st-man-hori/homebrew-tap repo and a
+# HOMEBREW_TAP_GITHUB_TOKEN secret (PAT with repo access to that tap) in
+# this repo's Actions settings. Until both exist, `goreleaser release` will
+# fail on this step — drop it or fix the repo name if that's not ready yet.
+#
+# Uses homebrew_casks (not the older brews formula generator): Homebrew is
+# phasing out binary-only formulae in favor of casks, and goreleaser flags
+# brews as deprecated for that case.
+homebrew_casks:
+  - name: sshm
+    repository:
+      owner: st-man-hori
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    homepage: "https://github.com/st-man-hori/sshm"
+    description: "A friendlier interface to ~/.ssh/config"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
