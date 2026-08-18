@@ -41,15 +41,26 @@ func (a Accent) color() lipgloss.Color {
 	return colorAccent
 }
 
+// onColor is the selected-row text color for this accent. Orange/yellow are
+// light hues, so white text on them reads poorly — black holds contrast
+// there, while the violet default is dark enough for white text to work.
+func (a Accent) onColor() lipgloss.Color {
+	if a == AccentWarning {
+		return colorOnWarning
+	}
+	return colorOnAccent
+}
+
 // Colors are fixed (not lipgloss.AdaptiveColor) on purpose: resolving an
 // adaptive color queries the terminal's background over OSC 11 and blocks
 // for up to 5s if nothing answers (e.g. tmux/screen without passthrough),
 // which would make every sshm invocation feel like it hangs.
 var (
-	colorAccent   = lipgloss.Color("135") // violet — connect, edit
-	colorWarning  = lipgloss.Color("214") // orange — remove
-	colorMuted    = lipgloss.Color("8")
-	colorOnAccent = lipgloss.Color("15")
+	colorAccent    = lipgloss.Color("135") // violet — connect, edit
+	colorWarning   = lipgloss.Color("214") // orange — remove
+	colorMuted     = lipgloss.Color("8")
+	colorOnAccent  = lipgloss.Color("15") // white text on violet
+	colorOnWarning = lipgloss.Color("16") // black text on orange
 
 	labelStyle = lipgloss.NewStyle().Bold(true)
 	subStyle   = lipgloss.NewStyle().Foreground(colorMuted)
@@ -70,7 +81,7 @@ func stylesFor(accent Accent) accentStyles {
 		prompt:   lipgloss.NewStyle().Bold(true).Foreground(c),
 		pointer:  lipgloss.NewStyle().Bold(true).Foreground(c),
 		cursor:   lipgloss.NewStyle().Foreground(c),
-		selected: lipgloss.NewStyle().Bold(true).Foreground(colorOnAccent).Background(c).Padding(0, 1),
+		selected: lipgloss.NewStyle().Bold(true).Foreground(accent.onColor()).Background(c).Padding(0, 1),
 	}
 }
 
