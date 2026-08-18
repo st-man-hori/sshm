@@ -14,6 +14,14 @@ Host home
 
 ## Install
 
+### Homebrew (macOS/Linux, no Go toolchain needed)
+
+```
+brew install st-man-hori/tap/sshm
+```
+
+### From source
+
 ```
 go install ./cmd/sshm
 ```
