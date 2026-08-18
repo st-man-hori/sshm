@@ -3,12 +3,13 @@
 package ui
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"os"
 	"strings"
 
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 	"golang.org/x/term"
 )
 
@@ -23,145 +24,167 @@ type Item struct {
 
 const maxVisibleRows = 10
 
+// Colors are fixed (not lipgloss.AdaptiveColor) on purpose: resolving an
+// adaptive color queries the terminal's background over OSC 11 and blocks
+// for up to 5s if nothing answers (e.g. tmux/screen without passthrough),
+// which would make every sshm invocation feel like it hangs.
+var (
+	colorAccent   = lipgloss.Color("135")
+	colorMuted    = lipgloss.Color("8")
+	colorOnAccent = lipgloss.Color("15")
+
+	promptStyle   = lipgloss.NewStyle().Bold(true).Foreground(colorAccent)
+	pointerStyle  = lipgloss.NewStyle().Bold(true).Foreground(colorAccent)
+	cursorStyle   = lipgloss.NewStyle().Foreground(colorAccent)
+	labelStyle    = lipgloss.NewStyle().Bold(true)
+	subStyle      = lipgloss.NewStyle().Foreground(colorMuted)
+	mutedStyle    = lipgloss.NewStyle().Foreground(colorMuted).Italic(true)
+	selectedStyle = lipgloss.NewStyle().Bold(true).Foreground(colorOnAccent).Background(colorAccent).Padding(0, 1)
+	helpStyle     = lipgloss.NewStyle().Foreground(colorMuted)
+)
+
+type selectModel struct {
+	items    []Item
+	prompt   string
+	query    string
+	cursor   int
+	filtered []int
+	chosen   int
+	err      error
+}
+
+func newSelectModel(items []Item, prompt string) *selectModel {
+	m := &selectModel{items: items, prompt: prompt, chosen: -1}
+	m.filter()
+	return m
+}
+
+func (m *selectModel) filter() {
+	q := strings.ToLower(m.query)
+	idxs := make([]int, 0, len(m.items))
+	for i, it := range m.items {
+		if q == "" || strings.Contains(strings.ToLower(it.Label+" "+it.Sub), q) {
+			idxs = append(idxs, i)
+		}
+	}
+	m.filtered = idxs
+	if m.cursor >= len(m.filtered) {
+		m.cursor = 0
+	}
+}
+
+func (m *selectModel) Init() tea.Cmd { return nil }
+
+func (m *selectModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	keyMsg, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+
+	switch keyMsg.Type {
+	case tea.KeyCtrlC, tea.KeyEsc:
+		m.err = ErrCancelled
+		return m, tea.Quit
+	case tea.KeyEnter:
+		if len(m.filtered) == 0 || m.cursor >= len(m.filtered) {
+			return m, nil
+		}
+		m.chosen = m.filtered[m.cursor]
+		return m, tea.Quit
+	case tea.KeyUp, tea.KeyCtrlP:
+		if m.cursor > 0 {
+			m.cursor--
+		}
+	case tea.KeyDown, tea.KeyCtrlN:
+		if m.cursor < len(m.filtered)-1 && m.cursor < maxVisibleRows-1 {
+			m.cursor++
+		}
+	case tea.KeyBackspace:
+		if len(m.query) > 0 {
+			runes := []rune(m.query)
+			m.query = string(runes[:len(runes)-1])
+			m.cursor = 0
+			m.filter()
+		}
+	case tea.KeyCtrlU:
+		m.query = ""
+		m.cursor = 0
+		m.filter()
+	case tea.KeyRunes:
+		m.query += string(keyMsg.Runes)
+		m.cursor = 0
+		m.filter()
+	}
+	return m, nil
+}
+
+func (m *selectModel) View() string {
+	var b strings.Builder
+
+	b.WriteString(promptStyle.Render(m.prompt))
+	b.WriteString("\n")
+
+	b.WriteString(pointerStyle.Render("❯ "))
+	b.WriteString(m.query)
+	b.WriteString(cursorStyle.Render("█"))
+	b.WriteString("\n\n")
+
+	if len(m.filtered) == 0 {
+		b.WriteString(mutedStyle.Render("  no matches"))
+		b.WriteString("\n")
+	}
+
+	for i, idx := range m.filtered {
+		if i >= maxVisibleRows {
+			b.WriteString(mutedStyle.Render(fmt.Sprintf("  … %d more", len(m.filtered)-maxVisibleRows)))
+			b.WriteString("\n")
+			break
+		}
+
+		it := m.items[idx]
+		if i == m.cursor {
+			line := it.Label
+			if it.Sub != "" {
+				line += "  " + it.Sub
+			}
+			b.WriteString(pointerStyle.Render("❯ "))
+			b.WriteString(selectedStyle.Render(line))
+		} else {
+			line := labelStyle.Render(it.Label)
+			if it.Sub != "" {
+				line += "  " + subStyle.Render(it.Sub)
+			}
+			b.WriteString("  ")
+			b.WriteString(line)
+		}
+		b.WriteString("\n")
+	}
+
+	b.WriteString("\n")
+	b.WriteString(helpStyle.Render("↑/↓ move   enter select   esc cancel"))
+
+	return b.String()
+}
+
 // Select shows an interactive, type-to-filter list and returns the index
 // of the chosen item within items (not within the filtered view).
 func Select(items []Item, prompt string) (int, error) {
-	fd := int(os.Stdin.Fd())
-	if !term.IsTerminal(fd) {
+	if !term.IsTerminal(int(os.Stdin.Fd())) {
 		return -1, errors.New("this command requires an interactive terminal")
 	}
 
-	oldState, err := term.MakeRaw(fd)
+	m := newSelectModel(items, prompt)
+	finalModel, err := tea.NewProgram(m).Run()
 	if err != nil {
 		return -1, err
 	}
-	defer term.Restore(fd, oldState)
 
-	reader := bufio.NewReader(os.Stdin)
-	var query string
-	cursor := 0
-	linesDrawn := 0
-
-	filtered := func() []int {
-		q := strings.ToLower(query)
-		var idxs []int
-		for i, it := range items {
-			if q == "" || strings.Contains(strings.ToLower(it.Label+" "+it.Sub), q) {
-				idxs = append(idxs, i)
-			}
-		}
-		return idxs
+	fm := finalModel.(*selectModel)
+	if fm.err != nil {
+		return -1, fm.err
 	}
-
-	redraw := func(idxs []int) {
-		if linesDrawn > 0 {
-			fmt.Printf("\x1b[%dA", linesDrawn) // move cursor up to start of our block
-		}
-		fmt.Print("\r\x1b[J") // clear from cursor to end of screen
-
-		fmt.Printf("%s\r\n> %s█\r\n", prompt, query)
-		lines := 2
-		if len(idxs) == 0 {
-			fmt.Print("  (no matches)\r\n")
-			lines++
-		}
-		for i, idx := range idxs {
-			if i >= maxVisibleRows {
-				fmt.Printf("  … %d more\r\n", len(idxs)-maxVisibleRows)
-				lines++
-				break
-			}
-			it := items[idx]
-			line := it.Label
-			if it.Sub != "" {
-				line += "  — " + it.Sub
-			}
-			if i == cursor {
-				fmt.Printf("\x1b[7m  %s\x1b[0m\r\n", line)
-			} else {
-				fmt.Printf("  %s\r\n", line)
-			}
-			lines++
-		}
-		linesDrawn = lines
+	if fm.chosen < 0 {
+		return -1, ErrCancelled
 	}
-
-	idxs := filtered()
-	redraw(idxs)
-
-	restore := func() {
-		if linesDrawn > 0 {
-			fmt.Printf("\x1b[%dA\r\x1b[J", linesDrawn)
-		}
-	}
-
-	for {
-		r, _, err := reader.ReadRune()
-		if err != nil {
-			restore()
-			return -1, err
-		}
-
-		switch r {
-		case 0x03: // Ctrl-C
-			restore()
-			return -1, ErrCancelled
-		case 0x1b: // Esc, or the start of an arrow-key escape sequence
-			if reader.Buffered() == 0 {
-				restore()
-				return -1, ErrCancelled
-			}
-			b1, _ := reader.ReadByte()
-			if b1 == '[' {
-				b2, _ := reader.ReadByte()
-				switch b2 {
-				case 'A': // up
-					if cursor > 0 {
-						cursor--
-					}
-				case 'B': // down
-					if cursor < len(idxs)-1 && cursor < maxVisibleRows-1 {
-						cursor++
-					}
-				}
-			}
-		case 0x0e: // Ctrl-N
-			if cursor < len(idxs)-1 && cursor < maxVisibleRows-1 {
-				cursor++
-			}
-		case 0x10: // Ctrl-P
-			if cursor > 0 {
-				cursor--
-			}
-		case '\r', '\n':
-			if len(idxs) == 0 || cursor >= len(idxs) {
-				continue
-			}
-			restore()
-			return idxs[cursor], nil
-		case 0x7f, 0x08: // Backspace
-			if len(query) > 0 {
-				runes := []rune(query)
-				query = string(runes[:len(runes)-1])
-				cursor = 0
-			}
-		case 0x15: // Ctrl-U: clear query
-			query = ""
-			cursor = 0
-		default:
-			if r >= 0x20 {
-				query += string(r)
-				cursor = 0
-			}
-		}
-
-		idxs = filtered()
-		if cursor >= len(idxs) {
-			cursor = 0
-			if cursor < 0 {
-				cursor = 0
-			}
-		}
-		redraw(idxs)
-	}
+	return fm.chosen, nil
 }
