@@ -27,7 +27,7 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # PAT with repo access to st-man-hori/homebrew-sshm. The default
+          # PAT with repo access to st-man-hori/homebrew-tap. The default
           # GITHUB_TOKEN above can't push there since it's a different repo.
           # Until this secret and that repo exist, either add both or drop
           # the homebrew_casks section from .goreleaser.yaml.
