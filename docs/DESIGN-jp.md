@@ -35,7 +35,7 @@
 | コマンド | 引数 | 動作 |
 |---|---|---|
 | `sshm connect [alias]` | 省略可 | alias指定時はそのHostへ`ssh`実行。省略時は一覧から選択してから接続 |
-| `sshm create` | なし | 対話形式で新規Hostを追加 |
+| `sshm add` | なし | 対話形式で新規Hostを追加 |
 | `sshm edit [alias]` | 省略可 | 省略時は一覧から選択。既存値をデフォルトに、変更したい項目だけ入力 |
 | `sshm delete [alias]` | 省略可 | 省略時は一覧から選択。削除前に対象ブロックを表示し確認を取る |
 
@@ -51,7 +51,7 @@
 - `ssh` の終了コードをそのまま `sshm` の終了コードとして返す
   （接続失敗時にsshのエラーメッセージだけが出て、`sshm`側の余計なエラーは出さない）
 
-### 3.2 create
+### 3.2 add
 
 質問順序と必須/任意：
 
@@ -148,7 +148,7 @@ type Option struct {
 cmd/sshm/            … CLIエントリポイント（cobra）
   main.go               ルートコマンド、共通エラーハンドリング
   connect.go            connectサブコマンド
-  create.go             createサブコマンド
+  add.go                addサブコマンド
   edit.go               editサブコマンド
   delete.go             deleteサブコマンド
   entries.go            エイリアス解決／対話セレクタ共通処理

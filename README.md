@@ -2,7 +2,7 @@
 
 A friendlier interface to `~/.ssh/config`. Lists `Host` entries (using the
 comment line(s) directly above a `Host` block as its description) and lets
-you connect, create, edit, and delete them interactively instead of
+you connect, add, edit, and delete them interactively instead of
 hand-editing the file.
 
 ```
@@ -36,7 +36,7 @@ go build -o sshm ./cmd/sshm
 
 ```
 sshm connect [alias]   Pick a host and ssh into it
-sshm create            Add a new host
+sshm add               Add a new host
 sshm edit [alias]      Edit a host (current values shown as defaults)
 sshm delete [alias]    Delete a host (asks for confirmation)
 ```

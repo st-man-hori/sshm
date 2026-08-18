@@ -211,7 +211,7 @@ func Parse(path string, data []byte) *Config {
 }
 
 // Load reads and parses the config file at path. A missing file is treated
-// as an empty config so `sshm create` can be used on a fresh machine.
+// as an empty config so `sshm add` can be used on a fresh machine.
 func Load(path string) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {

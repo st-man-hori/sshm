@@ -10,16 +10,16 @@ import (
 	"sshm/internal/ui"
 )
 
-var createCmd = &cobra.Command{
-	Use:   "create",
+var addCmd = &cobra.Command{
+	Use:   "add",
 	Short: "Add a new host",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return runCreate()
+		return runAdd()
 	},
 }
 
-func runCreate() error {
+func runAdd() error {
 	path, err := configPath()
 	if err != nil {
 		return err
@@ -29,7 +29,7 @@ func runCreate() error {
 		return err
 	}
 
-	fmt.Println("Create a new SSH host (Ctrl-C to cancel)")
+	fmt.Println("Add a new SSH host (Ctrl-C to cancel)")
 	chain := &ui.Chain{}
 	host := chain.Ask("Host alias")
 	description := chain.Ask("Description (optional)")

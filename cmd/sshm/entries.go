@@ -41,7 +41,7 @@ func resolveEntry(cfg *sshconfig.Config, path, alias, selectPrompt string, conne
 		entries = append(entries, e)
 	}
 	if len(entries) == 0 {
-		return nil, fmt.Errorf("no hosts found in %s (try `sshm create`)", path)
+		return nil, fmt.Errorf("no hosts found in %s (try `sshm add`)", path)
 	}
 
 	idx, err := ui.Select(items, selectPrompt)
