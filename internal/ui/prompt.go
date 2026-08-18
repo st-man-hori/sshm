@@ -43,6 +43,34 @@ func PromptWithDefault(label, current string) (string, error) {
 	}
 }
 
+// Chain runs a sequence of prompts, short-circuiting on the first error so
+// callers don't need to check err after every question.
+type Chain struct {
+	Err error
+}
+
+func (c *Chain) Ask(label string) string {
+	if c.Err != nil {
+		return ""
+	}
+	v, err := Prompt(label)
+	if err != nil {
+		c.Err = err
+	}
+	return v
+}
+
+func (c *Chain) AskDefault(label, current string) string {
+	if c.Err != nil {
+		return current
+	}
+	v, err := PromptWithDefault(label, current)
+	if err != nil {
+		c.Err = err
+	}
+	return v
+}
+
 // Confirm asks a yes/no question. defaultNo controls what bare Enter means.
 func Confirm(label string, defaultNo bool) (bool, error) {
 	hint := "y/N"
